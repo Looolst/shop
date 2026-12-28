@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ru" data-static>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Заказ</title>
+  <link rel="preload" as="script" href="https://telegram.org/js/telegram-web-app.js">
+  <style>:root {
+color-scheme: light;
+--bg: #f4f4f2;
+--surface: #fff;
+--tile: #e4e4e1;
+--line: #d9d9d9;
+--text: #111;
+--hint: #6b6b6b;
+--red: #a41919;
+--accent: #111;
+--accent-text: #f4f4f2;
+--link: #111;
+--radius: 0;
+--gap: 16px;
+--nav: 52px;
+--safe: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+}
+:root[data-theme='dark'] {
+color-scheme: dark;
+--bg: #111;
+--surface: #1a1a1a;
+--tile: #cfcfcc;
+--line: #3a3a3a;
+--text: #f4f4f2;
+--hint: #a0a0a0;
+--red: #ff7a72;
+--accent: #f4f4f2;
+--accent-text: #111;
+--link: #f4f4f2;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body {
+margin: 0;
+background: var(--bg);
+color: var(--text);
+font: 15px/1.4 "Suisse Int'l", 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+main { max-width: 640px; margin: 0 auto; padding: 0 var(--gap) 32px; }
+#screen { padding-bottom: calc(var(--nav) + var(--safe) + 40px); }
+.has-bottom-button #screen { padding-bottom: calc(var(--nav) + var(--safe) + 96px); }
+.is-entering { animation: enter 0.18s ease-out; }
+@keyframes enter { from { opacity: 0; } }
+h1 { margin: 0; font-size: 34px; line-height: 0.98; font-weight: 700; letter-spacing: -0.04em; text-transform: uppercase; overflow-wrap: anywhere; }
+h2 { margin: 36px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+p { margin: 0; }
+.hint { color: var(--hint); font-size: 13px; }
+.mono, .meta, .top-bar { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Roboto Mono', monospace; font-size: 12px; line-height: 1.35; text-transform: uppercase; }
+button { font: inherit; color: inherit; border: 0; border-radius: 0; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.plain { min-height: 44px; padding: 0; background: none; text-transform: uppercase; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line); }
+.big-title { margin: 18px 0 12px -0.04em; line-height: 0.84; letter-spacing: -0.06em; }
+.big-title span { display: block; width: max-content; max-width: 100%; padding-right: 0.06em; }
+.big-title[style*='nowrap'] span { max-width: none; }
+.meta { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; color: var(--hint); }
+.loading { padding-top: 42vh; text-align: center; font-size: 12px; text-transform: uppercase; }
+.empty { padding: 64px 0; color: var(--hint); }
+.intro { display: flex; flex-direction: column; justify-content: space-between; min-height: calc(var(--tg-viewport-stable-height, 100vh) - var(--safe)); padding: 12px 0 20px; }
+#screen:has(.intro) { padding-bottom: var(--safe); }
+.intro-text { width: 62%; margin: 0 0 24px 38%; font-size: 14px; }
+.enter { width: 100%; min-height: 56px; padding: 0; border-top: 1px solid var(--text); border-bottom: 1px solid var(--text); background: none; font-size: 14px; font-weight: 700; text-align: left; text-transform: uppercase; }
+.cover { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); gap: 10px 12px; width: calc(100% + var(--gap)); margin-top: 28px; padding: 0; background: none; text-align: left; }
+.cover-note { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow-wrap: anywhere; }
+.cover-note span:first-child { margin-bottom: auto; color: var(--red); }
+.cover-picture { aspect-ratio: 4 / 5; font-size: 120px; }
+.cover-title { grid-column: 2; padding-right: var(--gap); font-weight: 700; text-transform: uppercase; }
+.index-row { display: grid; grid-template-columns: 27% minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+.index-row:last-child { border-bottom: 1px solid var(--line); }
+.index-name { font-size: 16px; font-weight: 700; text-transform: uppercase; overflow-wrap: anywhere; }
+.menu { position: sticky; z-index: 1; top: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gap) * -1) 16px; padding: 0 var(--gap); background: var(--bg); border-bottom: 1px solid var(--line); }
+.menu button { flex: none; color: var(--hint); font-size: 13px; }
+.menu button[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; }
+.card { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; padding: 0; background: none; text-align: left; }
+.card-picture { width: 100%; aspect-ratio: 4 / 5; font-size: 64px; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 6px; color: var(--hint); }
+.card-title { font-size: 14px; font-weight: 700; line-height: 1.15; text-transform: uppercase; overflow-wrap: anywhere; }
+.card-category { margin-top: 2px; color: var(--hint); font-size: 13px; }
+.card-price { margin-top: 6px; font-size: 14px; }
+.swatches { display: flex; flex: none; gap: 3px; }
+.swatches i { width: 9px; height: 9px; border: 1px solid var(--hint); }
+.picture { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--tile); color: #111; font-weight: 700; }
+.picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: opacity 0.2s; }
+.picture img.is-loading { opacity: 0; }
+.hero-picture { width: calc(100% + var(--gap) * 2); margin: 0 calc(var(--gap) * -1) 4px; aspect-ratio: 4 / 5; max-height: 46vh; font-size: 160px; }
+.hero-picture ~ h1 { margin: 14px 0 26px; }
+.line-picture { flex: none; width: 68px; height: 84px; font-size: 24px; }
+fieldset { margin: 0 0 20px; padding: 0; border: 0; }
+legend { margin-bottom: 8px; padding: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-width: 48px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--hint); background: none; font-size: 13px; text-transform: uppercase; }
+.chip[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.quantity-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.stepper { display: flex; flex: none; align-items: center; border: 1px solid var(--hint); }
+.stepper button { width: 44px; height: 44px; padding: 0; background: none; font-size: 19px; font-weight: 400; }
+.stepper output { min-width: 22px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.facts { margin: 0; border-bottom: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 38% minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.facts dt { color: var(--hint); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.description { margin: 24px 0 0 38%; white-space: pre-line; overflow-wrap: anywhere; }
+.info-block { display: grid; grid-template-columns: 27% minmax(0, 1fr); padding: 16px 0 32px; border-top: 1px solid var(--line); }
+.info-block h2 { margin: 0 0 10px; }
+.info-block p + p { margin-top: 10px; }
+.lines { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.line { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.line-info { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.line-info .mono { color: var(--hint); }
+.line-info strong { font-size: 13px; line-height: 1.2; text-transform: uppercase; }
+.line .stepper button { width: 34px; }
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 20px 0; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.total strong { font-size: 36px; line-height: 1; letter-spacing: -0.05em; text-align: right; text-transform: none; }
+textarea { display: block; width: 100%; padding: 12px; border: 1px solid var(--hint); border-radius: 0; background: var(--surface); color: inherit; font: inherit; font-size: 16px; resize: vertical; }
+textarea::placeholder { color: var(--hint); }
+.bubble { padding: 14px; border: 1px solid var(--line); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.actions { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; }
+.link { min-height: 44px; padding: 0; background: none; color: var(--link); font-size: 13px; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.owner-link { display: flex; align-items: center; width: max-content; min-height: 44px; margin-top: 56px; color: var(--hint); font-size: 13px; }
+#nav { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: space-between; padding: 0 max(var(--gap), calc(50% - 304px)) var(--safe); border-top: 1px solid var(--line); background: var(--bg); }
+#nav button { min-height: var(--nav); padding: 0; background: none; color: var(--hint); font-size: 12px; text-transform: uppercase; }
+#nav button[aria-current] { color: var(--text); font-weight: 700; }
+.bottom-button { position: fixed; z-index: 2; inset: auto 0 calc(var(--nav) + var(--safe) + 1px); min-height: 56px; padding: 0 var(--gap); background: var(--accent); color: var(--accent-text); font-size: 14px; font-weight: 700; text-transform: uppercase; }
+#toast { position: fixed; z-index: 3; left: var(--gap); bottom: calc(var(--nav) + var(--safe) + 16px); max-width: calc(100% - 32px); padding: 12px 16px; background: var(--text); color: var(--bg); font-size: 13px; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#toast.is-visible { opacity: 1; }
+.has-bottom-button #toast { bottom: calc(var(--nav) + var(--safe) + 72px); }
+.index-row:is(button):active, .enter:active, .plain:active, .chip:active, .stepper button:active, #nav button:active { background: var(--text); color: var(--bg); }
+.card:active .picture, .cover:active .picture { filter: invert(1); }
+.bottom-button:active { background: var(--accent-text); color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+.is-entering { animation: none; }
+.picture img, #toast { transition: none; }
+}</style>
+</head>
+<body>
+  <main id="screen"><p class="loading">Загрузка</p></main>
+  <nav id="nav" aria-label="Разделы" hidden></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <button id="fallback-button" class="bottom-button" type="button" hidden></button>
+
+  <!-- Не в head: иначе до загрузки скрипта экран остаётся пустым. -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+const SHOP = {"title": "\u041c\u043e\u0439 \u043c\u0430\u0433\u0430\u0437\u0438\u043d", "subtitle": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u043e\u0432\u0430\u0440\u044b, \u0438 \u043c\u044b \u0441\u043e\u0441\u0442\u0430\u0432\u0438\u043c \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435 \u0441 \u0437\u0430\u043a\u0430\u0437\u043e\u043c", "managerUsername": "smoksmoksmoke", "greeting": ""};
+const PRODUCTS = [{"id": 1, "title": "\u0422\u0435\u0441\u0442: \u0444\u0443\u0442\u0431\u043e\u043b\u043a\u0430", "description": "\u041f\u0440\u043e\u0431\u043d\u044b\u0439 \u0442\u043e\u0432\u0430\u0440 \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438", "price": 1500, "image": "uploads/519ffa2a1cd7ee6b49ecb24c4e421999.jpg", "category": "\u041e\u0434\u0435\u0436\u0434\u0430", "options": [{"name": "\u0420\u0430\u0437\u043c\u0435\u0440", "values": ["S", "M", "L"]}], "isVisible": true}, {"id": 2, "title": "\u0422\u0435\u0441\u0442: \u043a\u0435\u043f\u043a\u0430", "description": "\u041f\u0440\u043e\u0431\u043d\u044b\u0439 \u0442\u043e\u0432\u0430\u0440 \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438", "price": 990, "image": "uploads/04b731a91f606c049dfaaf72a829f72f.jpg", "category": "\u041e\u0434\u0435\u0436\u0434\u0430", "options": [{"name": "\u0426\u0432\u0435\u0442", "values": ["\u0427\u0451\u0440\u043d\u044b\u0439", "\u0411\u0435\u043b\u044b\u0439"]}], "isVisible": true}, {"id": 3, "title": "\u0422\u0435\u0441\u0442: \u043a\u0440\u0443\u0436\u043a\u0430", "description": "\u041f\u0440\u043e\u0431\u043d\u044b\u0439 \u0442\u043e\u0432\u0430\u0440 \u0434\u043b\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438", "price": 700, "image": "uploads/3c9b659a3c33f846f421adc992403aa8.jpg", "category": "\u0414\u043e\u043c", "options": [], "isVisible": true}];
+</script>
+  <script>
+const MAX_QUANTITY = 99;
+const MAX_COMMENT_LENGTH = 500;
+const MAX_MESSAGE_LENGTH = 4096;
+const PRICE_ON_REQUEST = 'цена по запросу';
+function formatPrice(rubles) {
+const grouped = String(rubles).replace(/\B(?=(\d{3})+$)/g, '\u00A0');
+return `${grouped}\u00A0₽`;
+}
+function lineKey(line) {
+return JSON.stringify([line.productId, Object.entries(line.choices)]);
+}
+function addLine(cart, newLine) {
+const key = lineKey(newLine);
+const existing = cart.find((line) => lineKey(line) === key);
+if (!existing) return [...cart, newLine];
+return setQuantity(cart, key, existing.quantity + newLine.quantity);
+}
+function setQuantity(cart, key, quantity) {
+if (quantity <= 0) return cart.filter((line) => lineKey(line) !== key);
+const capped = Math.min(quantity, MAX_QUANTITY);
+return cart.map((line) => (lineKey(line) === key ? { ...line, quantity: capped } : line));
+}
+function keepValidLines(cart, products) {
+if (!Array.isArray(cart)) return [];
+return cart.filter((line) => {
+const product = products.find((item) => item.id === line?.productId);
+if (!product || !line.choices) return false;
+if (!Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > MAX_QUANTITY) return false;
+return (
+Object.keys(line.choices).length === product.options.length &&
+product.options.every((option) => option.values.includes(line.choices[option.name]))
+);
+});
+}
+function summarize(cart, products) {
+const summary = { quantity: 0, total: 0, hasUnpriced: false, hasPriced: false };
+for (const line of cart) {
+const { price } = products.find((item) => item.id === line.productId);
+summary.quantity += line.quantity;
+if (price === null) {
+summary.hasUnpriced = true;
+} else {
+summary.hasPriced = true;
+summary.total += price * line.quantity;
+}
+}
+return summary;
+}
+function formatTotal(summary) {
+if (!summary.hasPriced) return PRICE_ON_REQUEST;
+const total = formatPrice(summary.total);
+return summary.hasUnpriced ? `${total} + позиции по запросу` : total;
+}
+function buildMessage({ cart, products, customerName = '', comment = '', greeting = '' }) {
+const name = customerName.trim();
+const defaultGreeting = name
+? `Здравствуйте! Меня зовут ${name}, хочу сделать заказ:`
+: 'Здравствуйте! Хочу сделать заказ:';
+const lines = cart.map((line, index) => {
+const product = products.find((item) => item.id === line.productId);
+const choices = Object.entries(line.choices).map(([option, value]) => `${option.toLowerCase()}: ${value}`);
+const title = choices.length ? `${product.title} (${choices.join(', ')})` : product.title;
+const cost = product.price === null ? PRICE_ON_REQUEST : formatPrice(product.price * line.quantity);
+return `${index + 1}. ${title} × ${line.quantity} — ${cost}`;
+});
+const parts = [greeting.trim() || defaultGreeting, lines.join('\n'), `Итого: ${formatTotal(summarize(cart, products))}`];
+if (comment.trim()) parts.push(`Комментарий: ${comment.trim()}`);
+return parts.join('\n\n');
+}
+function buildManagerLink(username, message) {
+return `https://t.me/${username.trim().replace(/^@/, '')}?text=${encodeURIComponent(message)}`;
+}
+if (typeof module !== 'undefined') {
+module.exports = {
+MAX_QUANTITY, formatPrice, lineKey, addLine, setQuantity, keepValidLines,
+summarize, formatTotal, buildMessage, buildManagerLink,
+};
+}</script>
+  <script>
+const CART_STORAGE_KEY = 'order-app-cart';
+const THEME_STORAGE_KEY = 'order-app-theme';
+const INTRO_STORAGE_KEY = 'order-app-intro-seen';
+const TOAST_MS = 2200;
+const MIN_TITLE_PX = 30;
+const MAX_TITLE_PX = 132;
+const MAX_TITLE_LINES = 3;
+const MAX_SWATCHES = 5;
+const SWATCH_COLORS = {
+черный: '#000', белый: '#fff', серый: '#8c8c8c', графит: '#454545', красный: '#f00', бордовый: '#6d1022',
+розовый: '#f4a6bd', оранжевый: '#f26a1b', желтый: '#f7d117', зеленый: '#1f7a3d', хаки: '#6b6a45',
+голубой: '#8dc3ea', синий: '#1c3fae', фиолетовый: '#6a3fa0', коричневый: '#6a4326', бежевый: '#d9c7a7',
+};
+const SECTIONS = [['home', 'Главная'], ['archive', 'Архив'], ['info', 'Инфо'], ['profile', 'Профиль']];
+const loadedPhotos = new Set();
+const telegram = window.Telegram?.WebApp;
+const isInTelegram = Boolean(telegram && telegram.platform !== 'unknown');
+const hasTelegram61 = isInTelegram && telegram.isVersionAtLeast('6.1');
+const user = telegram?.initDataUnsafe?.user;
+const customerName = user?.first_name ?? '';
+const screen = document.getElementById('screen');
+const nav = document.getElementById('nav');
+const toast = document.getElementById('toast');
+const fallbackButton = document.getElementById('fallback-button');
+const categories = [...new Set(PRODUCTS.map((product) => product.category).filter(Boolean))];
+const state = {
+view: readSetting(INTRO_STORAGE_KEY) ? 'home' : 'intro',
+history: [],
+category: null,
+product: null,
+choices: {},
+quantity: 1,
+cart: loadCart(),
+comment: '',
+};
+let mainAction = null;
+let toastTimer;
+function readSetting(key) {
+try {
+return localStorage.getItem(key);
+} catch (error) {
+console.warn('Настройки недоступны', error);
+return null;
+}
+}
+function writeSetting(key, value) {
+try {
+localStorage.setItem(key, value);
+} catch (error) {
+console.warn('Не удалось сохранить настройку', error);
+}
+}
+function loadCart() {
+try {
+return keepValidLines(JSON.parse(localStorage.getItem(CART_STORAGE_KEY) ?? '[]'), PRODUCTS);
+} catch (error) {
+console.warn('Не удалось прочитать сохранённую корзину', error);
+return [];
+}
+}
+function saveCart(cart) {
+state.cart = cart;
+try {
+localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+} catch (error) {
+console.warn('Не удалось сохранить корзину', error);
+}
+}
+function el(tag, props = {}, ...children) {
+const node = Object.assign(document.createElement(tag), props);
+node.append(...children.filter(Boolean));
+return node;
+}
+function haptic(type) {
+if (!hasTelegram61) return;
+if (type === 'success') telegram.HapticFeedback.notificationOccurred('success');
+else telegram.HapticFeedback.selectionChanged();
+}
+function showToast(text) {
+toast.textContent = text;
+toast.classList.add('is-visible');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => toast.classList.remove('is-visible'), TOAST_MS);
+}
+function setMainButton(text, action) {
+mainAction = action;
+document.body.classList.toggle('has-bottom-button', Boolean(text) && !isInTelegram);
+if (isInTelegram) {
+if (text) telegram.MainButton.setText(text).show();
+else telegram.MainButton.hide();
+return;
+}
+fallbackButton.hidden = !text;
+fallbackButton.textContent = text ?? '';
+}
+function setBackButton(isVisible) {
+if (!hasTelegram61) return;
+if (isVisible) telegram.BackButton.show();
+else telegram.BackButton.hide();
+}
+function show(view) {
+state.view = view;
+render();
+screen.classList.remove('is-entering');
+void screen.offsetWidth;
+screen.classList.add('is-entering');
+window.scrollTo(0, 0);
+}
+function openView(view) {
+state.history.push(state.view);
+show(view);
+}
+function openSection(view) {
+state.history = [];
+haptic();
+show(view);
+}
+function goBack() {
+show(state.history.pop() ?? 'home');
+}
+function openArchive(category) {
+state.category = category;
+openSection('archive');
+}
+function openProduct(product) {
+state.product = product;
+state.choices = Object.fromEntries(product.options.map((option) => [option.name, option.values[0]]));
+state.quantity = 1;
+haptic();
+openView('product');
+}
+function pad(number) {
+return String(number).padStart(3, '0');
+}
+function countIn(category) {
+return PRODUCTS.filter((product) => !category || product.category === category).length;
+}
+function thumbUrl(product) {
+return product.image.replace('uploads/', 'thumbs/').replace(/\.jpg$/, '.webp');
+}
+function picture(product, className) {
+const box = el('div', { className: `picture ${className}` });
+const placeholder = () => box.replaceChildren(el('span', { textContent: product.title.slice(0, 1) }));
+if (!product.image) {
+placeholder();
+return box;
+}
+const src = thumbUrl(product);
+const image = el('img', { src, alt: product.title, decoding: 'async', onerror: placeholder });
+if (!loadedPhotos.has(src)) {
+image.classList.add('is-loading');
+image.onload = () => {
+loadedPhotos.add(src);
+image.classList.remove('is-loading');
+};
+}
+box.append(image);
+return box;
+}
+function largePicture(product, className) {
+const box = picture(product, className);
+const image = box.querySelector('img');
+if (!image) return box;
+if (loadedPhotos.has(product.image)) {
+image.src = product.image;
+return box;
+}
+const full = new Image();
+full.onload = () => {
+loadedPhotos.add(product.image);
+image.src = full.src;
+};
+full.src = product.image;
+return box;
+}
+function priceLabel(price) {
+return price === null ? 'Цена по запросу' : formatPrice(price);
+}
+function chip(text, isActive, onclick) {
+const node = el('button', { type: 'button', className: 'chip', textContent: text, onclick });
+node.setAttribute('aria-pressed', String(isActive));
+return node;
+}
+function stepper(quantity, onChange, label) {
+const button = (text, next, action) => {
+const node = el('button', { type: 'button', textContent: text, onclick: () => onChange(next) });
+node.setAttribute('aria-label', `${action}: ${label}`);
+return node;
+};
+return el('div', { className: 'stepper' },
+button('−', quantity - 1, 'Уменьшить количество'),
+el('output', { textContent: quantity }),
+button('+', quantity + 1, 'Увеличить количество'));
+}
+function swatches(product) {
+const option = product.options.find((item) => item.name.toLowerCase() === 'цвет');
+const colors = (option?.values ?? []).map((value) => SWATCH_COLORS[value.toLowerCase().replaceAll('ё', 'е')]).filter(Boolean);
+if (!colors.length) return null;
+const row = el('span', { className: 'swatches' });
+row.append(...colors.slice(0, MAX_SWATCHES).map((color) => {
+const node = el('i');
+node.style.background = color;
+return node;
+}));
+return row;
+}
+function bigTitle(text) {
+const words = text.split(/\s+/).filter(Boolean);
+const lines = words.length <= MAX_TITLE_LINES ? words : [text];
+return el('h1', { className: 'big-title', ariaLabel: text }, ...lines.map((line) => el('span', { textContent: line })));
+}
+function fitTitle(title) {
+title.style.fontSize = '100px';
+title.style.whiteSpace = 'nowrap';
+const widest = Math.max(...[...title.children].map((line) => line.getBoundingClientRect().width));
+const size = Math.floor((title.clientWidth / widest) * 100);
+title.style.fontSize = `${Math.min(Math.max(size, MIN_TITLE_PX), MAX_TITLE_PX)}px`;
+if (size < MIN_TITLE_PX) title.style.whiteSpace = 'normal';
+}
+function fitTitles() {
+document.querySelectorAll('.big-title').forEach(fitTitle);
+}
+function topBar(label) {
+const { quantity } = summarize(state.cart, PRODUCTS);
+const canGoBack = state.history.length > 0;
+return el('header', { className: 'top-bar' },
+canGoBack && !hasTelegram61
+? el('button', { type: 'button', className: 'plain', textContent: '← Назад', onclick: goBack })
+: el('span', { textContent: label }),
+state.view !== 'cart' && el('button', { type: 'button', className: 'plain', textContent: `Корзина (${quantity})`, onclick: () => openView('cart') }));
+}
+function indexRow(number, text, value, onclick) {
+const tag = onclick ? 'button' : 'div';
+return el(tag, { className: 'index-row', ...(onclick && { type: 'button', onclick }) },
+el('span', { className: 'mono', textContent: number }),
+el('span', { className: 'index-name', textContent: text }),
+value && el('span', { className: 'mono', textContent: value }));
+}
+function renderIntro() {
+const title = bigTitle(SHOP.title);
+screen.replaceChildren(el('section', { className: 'intro' },
+el('div', { className: 'meta' },
+el('span', { textContent: 'Каталог' }),
+el('span', { textContent: new Date().getFullYear() })),
+title,
+el('div', {},
+SHOP.subtitle && el('p', { className: 'intro-text', textContent: SHOP.subtitle }),
+el('button', {
+type: 'button',
+className: 'enter',
+textContent: 'Войти',
+onclick: () => {
+writeSetting(INTRO_STORAGE_KEY, '1');
+openSection('home');
+},
+}))));
+setMainButton(null);
+}
+function renderHome() {
+const [cover] = PRODUCTS;
+screen.replaceChildren(...[
+topBar('Каталог'),
+bigTitle(SHOP.title),
+el('div', { className: 'meta' },
+el('span', { textContent: `Объектов: ${pad(PRODUCTS.length)}` }),
+el('span', { textContent: new Date().getFullYear() })),
+cover
+? el('button', { type: 'button', className: 'cover', onclick: () => openProduct(cover) },
+el('span', { className: 'cover-note mono' },
+el('span', { textContent: `№ ${pad(cover.id)}` }),
+el('span', { textContent: cover.category }),
+el('span', { textContent: priceLabel(cover.price) })),
+largePicture(cover, 'cover-picture'),
+el('span', { className: 'cover-title', textContent: cover.title }))
+: el('p', { className: 'empty', textContent: 'Скоро здесь появятся товары' }),
+el('section', { className: 'index' },
+el('h2', { textContent: 'Указатель' }),
+indexRow('00', 'Весь архив', pad(countIn(null)), () => openArchive(null)),
+...categories.map((category, index) =>
+indexRow(String(index + 1).padStart(2, '0'), category, pad(countIn(category)), () => openArchive(category)))),
+]);
+setMainButton(null);
+}
+function renderArchive() {
+const selected = state.category;
+const visible = PRODUCTS.filter((product) => !selected || product.category === selected);
+const menu = categories.length > 1 && el('div', { className: 'menu' },
+...[null, ...categories].map((category) => {
+const item = el('button', {
+type: 'button',
+className: 'plain',
+textContent: category ?? 'Все',
+onclick: () => {
+state.category = category;
+haptic();
+render();
+},
+});
+item.setAttribute('aria-pressed', String(category === selected));
+return item;
+}));
+screen.replaceChildren(...[
+topBar(`Объектов: ${pad(visible.length)}`),
+bigTitle('Архив'),
+menu,
+!visible.length && el('p', { className: 'empty', textContent: 'Скоро здесь появятся товары' }),
+el('section', { className: 'grid' }, ...visible.map((product) =>
+el('button', { type: 'button', className: 'card', onclick: () => openProduct(product) },
+picture(product, 'card-picture'),
+el('span', { className: 'card-meta mono' },
+el('span', { textContent: `№ ${pad(product.id)}` }),
+swatches(product)),
+el('span', { className: 'card-title', textContent: product.title }),
+product.category && el('span', { className: 'card-category', textContent: product.category }),
+el('span', { className: 'card-price', textContent: priceLabel(product.price) })))),
+].filter(Boolean));
+setMainButton(null);
+}
+function renderProduct() {
+const { product } = state;
+const options = product.options.map((option) =>
+el('fieldset', {},
+el('legend', { textContent: option.name }),
+el('div', { className: 'chips' }, ...option.values.map((value) =>
+chip(value, state.choices[option.name] === value, () => {
+state.choices = { ...state.choices, [option.name]: value };
+haptic();
+render();
+})))));
+const quantity = stepper(state.quantity, (next) => {
+state.quantity = Math.min(Math.max(next, 1), MAX_QUANTITY);
+haptic();
+render();
+}, product.title);
+const facts = [
+['Номер', pad(product.id)],
+['Раздел', product.category],
+...product.options.map((option) => [option.name, option.values.join(', ')]),
+['Цена', priceLabel(product.price)],
+].filter(([, value]) => value);
+screen.replaceChildren(...[
+topBar(`Объект № ${pad(product.id)}`),
+largePicture(product, 'hero-picture'),
+el('div', { className: 'meta' },
+el('span', { textContent: `Объект № ${pad(product.id)}` }),
+el('span', { textContent: product.category })),
+el('h1', { textContent: product.title }),
+...options,
+el('div', { className: 'quantity-row' }, el('span', { textContent: 'Количество' }), quantity),
+el('h2', { textContent: 'Техническая информация' }),
+el('dl', { className: 'facts' }, ...facts.map(([name, value]) =>
+el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: value })))),
+product.description && el('p', { className: 'description', textContent: product.description }),
+].filter(Boolean));
+const cost = product.price === null ? '' : ` · ${formatPrice(product.price * state.quantity)}`;
+setMainButton(`В корзину${cost}`, () => {
+saveCart(addLine(state.cart, {
+productId: product.id,
+choices: { ...state.choices },
+quantity: state.quantity,
+}));
+haptic('success');
+goBack();
+showToast('Добавлено в корзину');
+});
+}
+function renderInfo() {
+const block = (number, title, ...content) => el('section', { className: 'info-block' },
+el('span', { className: 'mono', textContent: number }),
+el('div', {}, el('h2', { textContent: title }), ...content));
+const text = (value) => el('p', { textContent: value });
+const contact = SHOP.managerUsername
+? el('button', { type: 'button', className: 'link', textContent: `@${SHOP.managerUsername}`, onclick: () => openChat(`https://t.me/${SHOP.managerUsername}`) })
+: text('Контакт скоро появится');
+screen.replaceChildren(
+topBar('Справка'),
+bigTitle('Инфо'),
+block('01', 'Как заказать',
+text('Откройте объект в архиве, выберите вариант и количество, добавьте в корзину.'),
+text('В корзине нажмите «Отправить менеджеру». Откроется чат, где заказ уже вписан. Останется отправить сообщение.')),
+block('02', 'Оплата', text('В приложении оплаты нет. Условия вы обсуждаете с менеджером в чате.')),
+block('03', 'Связь', contact));
+setMainButton(null);
+}
+function renderProfile() {
+const theme = document.documentElement.dataset.theme;
+const summary = summarize(state.cart, PRODUCTS);
+const themeButton = (value, text) => chip(text, theme === value, () => {
+writeSetting(THEME_STORAGE_KEY, value);
+applyTheme(value);
+haptic();
+render();
+});
+screen.replaceChildren(...[
+topBar('Пользователь'),
+bigTitle(customerName || 'Гость'),
+el('div', { className: 'meta' },
+el('span', { textContent: user?.username ? `@${user.username}` : 'Telegram' }),
+user && el('span', { textContent: `ID ${user.id}` })),
+el('h2', { textContent: 'Заказ' }),
+indexRow('01', 'Корзина', pad(summary.quantity), () => openView('cart')),
+summary.quantity > 0 && indexRow('02', 'Очистить корзину', '', confirmClear),
+el('h2', { textContent: 'Фон' }),
+el('div', { className: 'chips' }, themeButton('light', 'Светлый'), themeButton('dark', 'Тёмный')),
+!('static' in document.documentElement.dataset)
+&& el('a', { className: 'owner-link', href: '/admin', textContent: 'Вход для владельца' }),
+].filter(Boolean));
+setMainButton(null);
+}
+function currentMessage() {
+return buildMessage({
+cart: state.cart,
+products: PRODUCTS,
+customerName,
+comment: state.comment,
+greeting: SHOP.greeting,
+});
+}
+function cartLine(line) {
+const product = PRODUCTS.find((item) => item.id === line.productId);
+const change = (next) => {
+saveCart(setQuantity(state.cart, lineKey(line), next));
+haptic();
+render();
+};
+return el('li', { className: 'line' },
+picture(product, 'line-picture'),
+el('div', { className: 'line-info' },
+el('span', { className: 'mono', textContent: `№ ${pad(product.id)}` }),
+el('strong', { textContent: product.title }),
+el('span', { className: 'hint', textContent: Object.values(line.choices).join(', ') }),
+el('span', { textContent: priceLabel(product.price === null ? null : product.price * line.quantity) })),
+stepper(line.quantity, change, product.title));
+}
+function renderCart() {
+if (!state.cart.length) {
+screen.replaceChildren(
+topBar('Корзина'),
+bigTitle('Пусто'),
+indexRow('00', 'Перейти в архив', pad(countIn(null)), () => openArchive(null)));
+setMainButton(null);
+return;
+}
+const preview = el('p', { className: 'bubble', textContent: currentMessage() });
+const comment = el('textarea', {
+value: state.comment,
+maxLength: MAX_COMMENT_LENGTH,
+rows: 3,
+placeholder: 'Пожелания к заказу (необязательно)',
+oninput: (event) => {
+state.comment = event.target.value;
+preview.textContent = currentMessage();
+},
+});
+comment.setAttribute('aria-label', 'Комментарий к заказу');
+screen.replaceChildren(
+topBar('Корзина'),
+bigTitle('Заказ'),
+el('ul', { className: 'lines' }, ...state.cart.map(cartLine)),
+el('p', { className: 'total' },
+el('span', { textContent: 'Итого' }),
+el('strong', { textContent: formatTotal(summarize(state.cart, PRODUCTS)) })),
+comment,
+el('h2', { textContent: 'Сообщение менеджеру' }),
+preview,
+el('div', { className: 'actions' },
+SHOP.managerUsername && el('button', { type: 'button', className: 'link', textContent: 'Скопировать текст', onclick: copyMessage }),
+el('button', { type: 'button', className: 'link', textContent: 'Очистить корзину', onclick: confirmClear })));
+if (SHOP.managerUsername) setMainButton('Отправить менеджеру', sendToManager);
+else setMainButton('Скопировать сообщение', copyMessage);
+}
+function confirmClear() {
+const clear = (isConfirmed) => {
+if (!isConfirmed) return;
+saveCart([]);
+state.comment = '';
+render();
+};
+const question = 'Убрать все товары из корзины?';
+if (isInTelegram && telegram.isVersionAtLeast('6.2')) telegram.showConfirm(question, clear);
+else clear(window.confirm(question));
+}
+async function copyMessage() {
+try {
+await navigator.clipboard.writeText(currentMessage());
+haptic('success');
+showToast('Сообщение скопировано');
+} catch (error) {
+console.warn('Буфер обмена недоступен', error);
+showToast('Не получилось. Выделите текст и скопируйте вручную');
+}
+}
+function sendToManager() {
+const message = currentMessage();
+if (message.length > MAX_MESSAGE_LENGTH) {
+showToast('Заказ слишком большой для одного сообщения');
+return;
+}
+const link = buildManagerLink(SHOP.managerUsername, message);
+openChat(link);
+}
+function openChat(link) {
+if (hasTelegram61) telegram.openTelegramLink(link);
+else window.open(link, '_blank', 'noopener');
+}
+const renderers = {
+intro: renderIntro,
+home: renderHome,
+archive: renderArchive,
+product: renderProduct,
+info: renderInfo,
+profile: renderProfile,
+cart: renderCart,
+};
+function renderNav() {
+const active = state.view === 'product' ? 'archive' : state.view;
+nav.hidden = state.view === 'intro';
+nav.replaceChildren(...SECTIONS.map(([view, text]) => {
+const item = el('button', { type: 'button', textContent: text, onclick: () => openSection(view) });
+if (view === active) item.setAttribute('aria-current', 'page');
+return item;
+}));
+}
+function render() {
+setBackButton(state.history.length > 0);
+renderers[state.view]();
+renderNav();
+fitTitles();
+}
+function applyTheme(theme) {
+document.documentElement.dataset.theme = theme;
+if (!isInTelegram) return;
+const styles = getComputedStyle(document.documentElement);
+const color = (name) => styles.getPropertyValue(name).trim();
+telegram.MainButton.setParams({ color: color('--accent'), text_color: color('--accent-text') });
+if (telegram.isVersionAtLeast('6.9')) telegram.setHeaderColor(color('--bg'));
+if (hasTelegram61) telegram.setBackgroundColor(color('--bg'));
+if (telegram.isVersionAtLeast('7.10')) telegram.setBottomBarColor(color('--bg'));
+}
+function runMainAction() {
+mainAction?.();
+}
+document.title = SHOP.title;
+applyTheme(readSetting(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light');
+if (isInTelegram) {
+telegram.ready();
+telegram.expand();
+telegram.MainButton.onClick(runMainAction);
+if (hasTelegram61) telegram.BackButton.onClick(goBack);
+}
+fallbackButton.addEventListener('click', runMainAction);
+window.addEventListener('resize', fitTitles);
+render();</script>
+</body>
+</html>
