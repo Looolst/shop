@@ -67,17 +67,8 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 #screen:has(.intro) { padding-bottom: var(--safe); }
 .intro-text { width: 62%; margin: 0 0 24px 38%; font-size: 14px; }
 .enter { width: 100%; min-height: 56px; padding: 0; border-top: 1px solid var(--text); border-bottom: 1px solid var(--text); background: none; font-size: 14px; font-weight: 700; text-align: left; text-transform: uppercase; }
-.cover { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); gap: 10px 12px; width: calc(100% + var(--gap)); margin-top: 28px; padding: 0; background: none; text-align: left; }
-.cover-note { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow-wrap: anywhere; }
-.cover-note span:first-child { margin-bottom: auto; color: var(--red); }
-.cover-picture { aspect-ratio: 4 / 5; font-size: 120px; }
-.cover-title { grid-column: 2; padding-right: var(--gap); font-weight: 700; text-transform: uppercase; }
-.index-row { display: grid; grid-template-columns: 27% minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); background: none; text-align: left; }
-.index-row:last-child { border-bottom: 1px solid var(--line); }
-.index-name { font-size: 16px; font-weight: 700; text-transform: uppercase; overflow-wrap: anywhere; }
-.menu { position: sticky; z-index: 1; top: 0; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gap) * -1) 16px; padding: 0 var(--gap); background: var(--bg); border-bottom: 1px solid var(--line); }
-.menu button { flex: none; color: var(--hint); font-size: 13px; }
-.menu button[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+.menu .chip { flex: none; }
+.menu { position: sticky; z-index: 1; top: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gap) * -1) 16px; padding: 10px var(--gap); background: var(--bg); border-bottom: 1px solid var(--line); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; }
 .card { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; padding: 0; background: none; text-align: left; }
 .card-picture { width: 100%; aspect-ratio: 4 / 5; font-size: 64px; }
@@ -107,9 +98,6 @@ legend { margin-bottom: 8px; padding: 0; font-size: 12px; font-weight: 700; text
 .facts dt { color: var(--hint); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
 .description { margin: 24px 0 0 38%; white-space: pre-line; overflow-wrap: anywhere; }
-.info-block { display: grid; grid-template-columns: 27% minmax(0, 1fr); padding: 16px 0 32px; border-top: 1px solid var(--line); }
-.info-block h2 { margin: 0 0 10px; }
-.info-block p + p { margin-top: 10px; }
 .lines { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .line { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .line-info { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
@@ -123,7 +111,10 @@ textarea::placeholder { color: var(--hint); }
 .bubble { padding: 14px; border: 1px solid var(--line); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .actions { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; }
 .link { min-height: 44px; padding: 0; background: none; color: var(--link); font-size: 13px; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
-.owner-link { display: flex; align-items: center; width: max-content; min-height: 44px; margin-top: 56px; color: var(--hint); font-size: 13px; }
+.button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 54px; margin-top: 10px; padding: 12px 16px; border: 2px solid var(--text); background: none; color: var(--text); font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; text-transform: uppercase; }
+.button.is-main { background: var(--accent); color: var(--accent-text); }
+.button.is-main:active { background: none; color: var(--text); }
+.owner-link { margin-top: 40px; }
 #nav { position: fixed; z-index: 2; inset: auto 0 0; display: flex; justify-content: space-between; padding: 0 max(var(--gap), calc(50% - 304px)) var(--safe); border-top: 1px solid var(--line); background: var(--bg); }
 #nav button { min-height: var(--nav); padding: 0; background: none; color: var(--hint); font-size: 12px; text-transform: uppercase; }
 #nav button[aria-current] { color: var(--text); font-weight: 700; }
@@ -131,8 +122,8 @@ textarea::placeholder { color: var(--hint); }
 #toast { position: fixed; z-index: 3; left: var(--gap); bottom: calc(var(--nav) + var(--safe) + 16px); max-width: calc(100% - 32px); padding: 12px 16px; background: var(--text); color: var(--bg); font-size: 13px; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #toast.is-visible { opacity: 1; }
 .has-bottom-button #toast { bottom: calc(var(--nav) + var(--safe) + 72px); }
-.index-row:is(button):active, .enter:active, .plain:active, .chip:active, .stepper button:active, #nav button:active { background: var(--text); color: var(--bg); }
-.card:active .picture, .cover:active .picture { filter: invert(1); }
+.button:active, .enter:active, .plain:active, .chip:active, .stepper button:active, #nav button:active { background: var(--text); color: var(--bg); }
+.card:active .picture { filter: invert(1); }
 .bottom-button:active { background: var(--accent-text); color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
 .is-entering { animation: none; }
@@ -244,7 +235,7 @@ const SWATCH_COLORS = {
 розовый: '#f4a6bd', оранжевый: '#f26a1b', желтый: '#f7d117', зеленый: '#1f7a3d', хаки: '#6b6a45',
 голубой: '#8dc3ea', синий: '#1c3fae', фиолетовый: '#6a3fa0', коричневый: '#6a4326', бежевый: '#d9c7a7',
 };
-const SECTIONS = [['home', 'Главная'], ['archive', 'Архив'], ['info', 'Инфо'], ['profile', 'Профиль']];
+const SECTIONS = [['catalog', 'Ассортимент'], ['profile', 'Профиль']];
 const loadedPhotos = new Set();
 const telegram = window.Telegram?.WebApp;
 const isInTelegram = Boolean(telegram && telegram.platform !== 'unknown');
@@ -257,7 +248,7 @@ const toast = document.getElementById('toast');
 const fallbackButton = document.getElementById('fallback-button');
 const categories = [...new Set(PRODUCTS.map((product) => product.category).filter(Boolean))];
 const state = {
-view: readSetting(INTRO_STORAGE_KEY) ? 'home' : 'intro',
+view: readSetting(INTRO_STORAGE_KEY) ? 'catalog' : 'intro',
 history: [],
 category: null,
 product: null,
@@ -349,11 +340,7 @@ haptic();
 show(view);
 }
 function goBack() {
-show(state.history.pop() ?? 'home');
-}
-function openArchive(category) {
-state.category = category;
-openSection('archive');
+show(state.history.pop() ?? 'catalog');
 }
 function openProduct(product) {
 state.product = product;
@@ -364,9 +351,6 @@ openView('product');
 }
 function pad(number) {
 return String(number).padStart(3, '0');
-}
-function countIn(category) {
-return PRODUCTS.filter((product) => !category || product.category === category).length;
 }
 function thumbUrl(product) {
 return product.image.replace('uploads/', 'thumbs/').replace(/\.jpg$/, '.webp');
@@ -462,13 +446,6 @@ canGoBack && !hasTelegram61
 : el('span', { textContent: label }),
 state.view !== 'cart' && el('button', { type: 'button', className: 'plain', textContent: `Корзина (${quantity})`, onclick: () => openView('cart') }));
 }
-function indexRow(number, text, value, onclick) {
-const tag = onclick ? 'button' : 'div';
-return el(tag, { className: 'index-row', ...(onclick && { type: 'button', onclick }) },
-el('span', { className: 'mono', textContent: number }),
-el('span', { className: 'index-name', textContent: text }),
-value && el('span', { className: 'mono', textContent: value }));
-}
 function renderIntro() {
 const title = bigTitle(SHOP.title);
 screen.replaceChildren(el('section', { className: 'intro' },
@@ -484,44 +461,19 @@ className: 'enter',
 textContent: 'Войти',
 onclick: () => {
 writeSetting(INTRO_STORAGE_KEY, '1');
-openSection('home');
+openSection('catalog');
 },
 }))));
 setMainButton(null);
 }
-function renderHome() {
-const [cover] = PRODUCTS;
-screen.replaceChildren(...[
-topBar('Каталог'),
-bigTitle(SHOP.title),
-el('div', { className: 'meta' },
-el('span', { textContent: `Объектов: ${pad(PRODUCTS.length)}` }),
-el('span', { textContent: new Date().getFullYear() })),
-cover
-? el('button', { type: 'button', className: 'cover', onclick: () => openProduct(cover) },
-el('span', { className: 'cover-note mono' },
-el('span', { textContent: `№ ${pad(cover.id)}` }),
-el('span', { textContent: cover.category }),
-el('span', { textContent: priceLabel(cover.price) })),
-largePicture(cover, 'cover-picture'),
-el('span', { className: 'cover-title', textContent: cover.title }))
-: el('p', { className: 'empty', textContent: 'Скоро здесь появятся товары' }),
-el('section', { className: 'index' },
-el('h2', { textContent: 'Указатель' }),
-indexRow('00', 'Весь архив', pad(countIn(null)), () => openArchive(null)),
-...categories.map((category, index) =>
-indexRow(String(index + 1).padStart(2, '0'), category, pad(countIn(category)), () => openArchive(category)))),
-]);
-setMainButton(null);
-}
-function renderArchive() {
+function renderCatalog() {
 const selected = state.category;
 const visible = PRODUCTS.filter((product) => !selected || product.category === selected);
-const menu = categories.length > 1 && el('div', { className: 'menu' },
+const menu = categories.length > 1 && el('div', { className: 'menu', role: 'group', ariaLabel: 'Категории' },
 ...[null, ...categories].map((category) => {
 const item = el('button', {
 type: 'button',
-className: 'plain',
+className: 'chip',
 textContent: category ?? 'Все',
 onclick: () => {
 state.category = category;
@@ -533,8 +485,8 @@ item.setAttribute('aria-pressed', String(category === selected));
 return item;
 }));
 screen.replaceChildren(...[
-topBar(`Объектов: ${pad(visible.length)}`),
-bigTitle('Архив'),
+topBar(`Товаров: ${pad(visible.length)}`),
+bigTitle(SHOP.title),
 menu,
 !visible.length && el('p', { className: 'empty', textContent: 'Скоро здесь появятся товары' }),
 el('section', { className: 'grid' }, ...visible.map((product) =>
@@ -572,10 +524,10 @@ const facts = [
 ['Цена', priceLabel(product.price)],
 ].filter(([, value]) => value);
 screen.replaceChildren(...[
-topBar(`Объект № ${pad(product.id)}`),
+topBar(`Товар № ${pad(product.id)}`),
 largePicture(product, 'hero-picture'),
 el('div', { className: 'meta' },
-el('span', { textContent: `Объект № ${pad(product.id)}` }),
+el('span', { textContent: `Товар № ${pad(product.id)}` }),
 el('span', { textContent: product.category })),
 el('h1', { textContent: product.title }),
 ...options,
@@ -597,24 +549,6 @@ goBack();
 showToast('Добавлено в корзину');
 });
 }
-function renderInfo() {
-const block = (number, title, ...content) => el('section', { className: 'info-block' },
-el('span', { className: 'mono', textContent: number }),
-el('div', {}, el('h2', { textContent: title }), ...content));
-const text = (value) => el('p', { textContent: value });
-const contact = SHOP.managerUsername
-? el('button', { type: 'button', className: 'link', textContent: `@${SHOP.managerUsername}`, onclick: () => openChat(`https://t.me/${SHOP.managerUsername}`) })
-: text('Контакт скоро появится');
-screen.replaceChildren(
-topBar('Справка'),
-bigTitle('Инфо'),
-block('01', 'Как заказать',
-text('Откройте объект в архиве, выберите вариант и количество, добавьте в корзину.'),
-text('В корзине нажмите «Отправить менеджеру». Откроется чат, где заказ уже вписан. Останется отправить сообщение.')),
-block('02', 'Оплата', text('В приложении оплаты нет. Условия вы обсуждаете с менеджером в чате.')),
-block('03', 'Связь', contact));
-setMainButton(null);
-}
 function renderProfile() {
 const theme = document.documentElement.dataset.theme;
 const summary = summarize(state.cart, PRODUCTS);
@@ -631,12 +565,12 @@ el('div', { className: 'meta' },
 el('span', { textContent: user?.username ? `@${user.username}` : 'Telegram' }),
 user && el('span', { textContent: `ID ${user.id}` })),
 el('h2', { textContent: 'Заказ' }),
-indexRow('01', 'Корзина', pad(summary.quantity), () => openView('cart')),
-summary.quantity > 0 && indexRow('02', 'Очистить корзину', '', confirmClear),
+el('button', { type: 'button', className: 'button is-main', textContent: `Открыть корзину (${summary.quantity})`, onclick: () => openView('cart') }),
+summary.quantity > 0 && el('button', { type: 'button', className: 'button', textContent: 'Очистить корзину', onclick: confirmClear }),
 el('h2', { textContent: 'Фон' }),
 el('div', { className: 'chips' }, themeButton('light', 'Светлый'), themeButton('dark', 'Тёмный')),
 !('static' in document.documentElement.dataset)
-&& el('a', { className: 'owner-link', href: '/admin', textContent: 'Вход для владельца' }),
+&& el('a', { className: 'button owner-link', href: '/admin', textContent: 'Вход для владельца' }),
 ].filter(Boolean));
 setMainButton(null);
 }
@@ -670,7 +604,7 @@ if (!state.cart.length) {
 screen.replaceChildren(
 topBar('Корзина'),
 bigTitle('Пусто'),
-indexRow('00', 'Перейти в архив', pad(countIn(null)), () => openArchive(null)));
+el('button', { type: 'button', className: 'button is-main', textContent: 'Выбрать товары', onclick: () => openSection('catalog') }));
 setMainButton(null);
 return;
 }
@@ -738,15 +672,13 @@ else window.open(link, '_blank', 'noopener');
 }
 const renderers = {
 intro: renderIntro,
-home: renderHome,
-archive: renderArchive,
+catalog: renderCatalog,
 product: renderProduct,
-info: renderInfo,
 profile: renderProfile,
 cart: renderCart,
 };
 function renderNav() {
-const active = state.view === 'product' ? 'archive' : state.view;
+const active = state.view === 'product' ? 'catalog' : state.view;
 nav.hidden = state.view === 'intro';
 nav.replaceChildren(...SECTIONS.map(([view, text]) => {
 const item = el('button', { type: 'button', textContent: text, onclick: () => openSection(view) });
